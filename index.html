@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica Médica - Sistema</title>
+<style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background: #f4f4f9; }
+    header { background: #4CAF50; color: white; padding: 1rem; text-align: center; }
+    nav { background: #333; color: white; padding: 0.5rem; display: flex; justify-content: space-around; }
+    nav button { background: #4CAF50; border: none; color: white; padding: 0.5rem 1rem; cursor: pointer; }
+    nav button:hover { background: #45a049; }
+    main { padding: 2rem; }
+    section { display: none; margin-top: 1rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+    table, th, td { border: 1px solid #ddd; }
+    th, td { padding: 0.5rem; text-align: left; }
+    .form-group { margin-bottom: 1rem; }
+    label { display: block; margin-bottom: 0.3rem; }
+    input, select { padding: 0.5rem; width: 100%; }
+    button.save { background: #4CAF50; color: white; border: none; padding: 0.5rem 1rem; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Sistema de Clínica Médica</h1>
+</header>
+
+<nav>
+    <button onclick="showSection('patients')">Pacientes</button>
+    <button onclick="showSection('doctors')">Médicos</button>
+    <button onclick="showSection('appointments')">Consultas</button>
+    <button onclick="showSection('uml')">UML</button>
+</nav>
+
+<main>
+    <!-- Pacientes -->
+    <section id="patients">
+        <h2>Cadastro de Pacientes</h2>
+        <div class="form-group">
+            <label>Nome:</label>
+            <input type="text" id="patientName">
+        </div>
+        <div class="form-group">
+            <label>Idade:</label>
+            <input type="number" id="patientAge">
+        </div>
+        <button class="save" onclick="addPatient()">Salvar Paciente</button>
+        <table id="patientsTable">
+            <thead>
+                <tr><th>Nome</th><th>Idade</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <!-- Médicos -->
+    <section id="doctors">
+        <h2>Cadastro de Médicos</h2>
+        <div class="form-group">
+            <label>Nome:</label>
+            <input type="text" id="doctorName">
+        </div>
+        <div class="form-group">
+            <label>Especialidade:</label>
+            <input type="text" id="doctorSpecialty">
+        </div>
+        <button class="save" onclick="addDoctor()">Salvar Médico</button>
+        <table id="doctorsTable">
+            <thead>
+                <tr><th>Nome</th><th>Especialidade</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <!-- Consultas -->
+    <section id="appointments">
+        <h2>Agendamento de Consultas</h2>
+        <div class="form-group">
+            <label>Paciente:</label>
+            <select id="appointmentPatient"></select>
+        </div>
+        <div class="form-group">
+            <label>Médico:</label>
+            <select id="appointmentDoctor"></select>
+        </div>
+        <div class="form-group">
+            <label>Data:</label>
+            <input type="date" id="appointmentDate">
+        </div>
+        <button class="save" onclick="addAppointment()">Agendar</button>
+        <table id="appointmentsTable">
+            <thead>
+                <tr><th>Paciente</th><th>Médico</th><th>Data</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </section>
+
+    <!-- UML -->
+    <section id="uml">
+        <h2>Documentação UML</h2>
+        <p>Aqui você verá a representação UML do sistema:</p>
+        <img src="https://www.plantuml.com/plantuml/svg/SoWkIImgAStDuU9Io4b9J4vL-LKGjLKiX9vISp9IAYa1L0vA4mK8J4ZIQC1tKnErO4zIpP3X2n4O6I6i0" alt="Diagrama UML">
+        <p><em>Diagrama simplificado: Paciente, Médico, Consulta e suas relações</em></p>
+    </section>
+</main>
+
+<script>
+// Camada de Negócio
+class Patient {
+    constructor(name, age) {
+        this.name = name;
+        this.age = age;
+    }
+}
+class Doctor {
+    constructor(name, specialty) {
+        this.name = name;
+        this.specialty = specialty;
+    }
+}
+class Appointment {
+    constructor(patient, doctor, date) {
+        this.patient = patient;
+        this.doctor = doctor;
+        this.date = date;
+    }
+}
+
+// Camada de Dados
+const patients = [];
+const doctors = [];
+const appointments = [];
+
+// Funções de Controle
+function showSection(sectionId) {
+    document.querySelectorAll('main section').forEach(s => s.style.display = 'none');
+    document.getElementById(sectionId).style.display = 'block';
+    if(sectionId === 'appointments') updateSelects();
+}
+
+// Pacientes
+function addPatient() {
+    const name = document.getElementById('patientName').value;
+    const age = document.getElementById('patientAge').value;
+    if(!name || !age) return alert('Preencha todos os campos!');
+    const patient = new Patient(name, age);
+    patients.push(patient);
+    renderPatients();
+    document.getElementById('patientName').value = '';
+    document.getElementById('patientAge').value = '';
+}
+function renderPatients() {
+    const tbody = document.getElementById('patientsTable').querySelector('tbody');
+    tbody.innerHTML = '';
+    patients.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${p.name}</td><td>${p.age}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+// Médicos
+function addDoctor() {
+    const name = document.getElementById('doctorName').value;
+    const specialty = document.getElementById('doctorSpecialty').value;
+    if(!name || !specialty) return alert('Preencha todos os campos!');
+    const doctor = new Doctor(name, specialty);
+    doctors.push(doctor);
+    renderDoctors();
+    document.getElementById('doctorName').value = '';
+    document.getElementById('doctorSpecialty').value = '';
+}
+function renderDoctors() {
+    const tbody = document.getElementById('doctorsTable').querySelector('tbody');
+    tbody.innerHTML = '';
+    doctors.forEach(d => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${d.name}</td><td>${d.specialty}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+
+// Consultas
+function addAppointment() {
+    const patientIndex = document.getElementById('appointmentPatient').value;
+    const doctorIndex = document.getElementById('appointmentDoctor').value;
+    const date = document.getElementById('appointmentDate').value;
+    if(patientIndex === '' || doctorIndex === '' || !date) return alert('Preencha todos os campos!');
+    const appointment = new Appointment(patients[patientIndex], doctors[doctorIndex], date);
+    appointments.push(appointment);
+    renderAppointments();
+}
+function renderAppointments() {
+    const tbody = document.getElementById('appointmentsTable').querySelector('tbody');
+    tbody.innerHTML = '';
+    appointments.forEach(a => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${a.patient.name}</td><td>${a.doctor.name}</td><td>${a.date}</td>`;
+        tbody.appendChild(tr);
+    });
+}
+function updateSelects() {
+    const patientSelect = document.getElementById('appointmentPatient');
+    const doctorSelect = document.getElementById('appointmentDoctor');
+    patientSelect.innerHTML = '';
+    doctorSelect.innerHTML = '';
+    patients.forEach((p, i) => patientSelect.innerHTML += `<option value="${i}">${p.name}</option>`);
+    doctors.forEach((d, i) => doctorSelect.innerHTML += `<option value="${i}">${d.name}</option>`);
+}
+
+// Inicializa com Pacientes e Médicos ocultos
+showSection('patients');
+</script>
+
+</body>
+</html>
